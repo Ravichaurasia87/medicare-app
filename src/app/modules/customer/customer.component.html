@@ -1,0 +1,11 @@
+<main class="account-page"><div class="account-wrap"><nav class="breadcrumbs"><a routerLink="/">Home</a><span>/</span><span>My prescriptions</span></nav>
+  <ng-container *ngIf="auth.hasSession(); else signIn"><header class="account-heading"><p class="eyebrow">YOUR HEALTH DOCUMENTS</p><h1>My prescriptions</h1><p>Upload a prescription and check its review status here.</p></header>
+    <section class="account-panel upload-panel"><div><h2>Upload a prescription</h2><p>Accepted formats: PDF, JPG, PNG. Maximum file size: 5 MB.</p></div><label class="file-picker">{{ selectedFile?.name || 'Choose a file' }}<input type="file" accept="application/pdf,image/jpeg,image/png" (change)="chooseFile($event)"></label><button type="button" class="action-button" [disabled]="!selectedFile || uploading" (click)="upload()">{{ uploading ? 'Uploading...' : 'Upload for review' }}</button></section>
+    <p class="state-message success" *ngIf="successMessage" role="status">{{ successMessage }}</p><p class="state-message error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+    <section class="account-panel"><div class="panel-heading"><div><h2>Prescription history</h2><p>Review the latest status for each uploaded file.</p></div><button class="plain-button" type="button" (click)="loadPrescriptions()" [disabled]="loading">Refresh</button></div>
+      <div class="loading-state" *ngIf="loading" role="status">Loading prescriptions...</div><div class="empty-state" *ngIf="!loading && !errorMessage && !prescriptions.length">You have not uploaded a prescription yet.</div>
+      <div class="prescription-list" *ngIf="!loading"><article class="prescription-row" *ngFor="let item of prescriptions"><span class="file-icon" aria-hidden="true">PDF</span><span class="file-detail"><strong>{{ item.fileName }}</strong><small>Uploaded {{ item.uploadedAt | date:'mediumDate' }}</small><small *ngIf="item.reviewNote">{{ item.reviewNote }}</small></span><span class="status-pill" [ngClass]="item.status.toLowerCase()">{{ item.status }}</span></article></div>
+    </section>
+  </ng-container>
+  <ng-template #signIn><section class="login-prompt"><h1>Sign in to manage prescriptions.</h1><p>Upload and review prescription documents in your MediCare account.</p><a routerLink="/auth">Sign in or create an account</a></section></ng-template>
+</div></main>

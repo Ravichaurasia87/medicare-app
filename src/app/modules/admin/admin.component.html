@@ -1,0 +1,92 @@
+<main class="admin-page">
+  <div class="admin-shell">
+    <header class="admin-heading">
+      <div>
+        <p class="eyebrow">MEDICARE OPERATIONS</p>
+        <h1>Admin dashboard<span>.</span></h1>
+        <p class="intro">Manage your catalog and keep orders moving.</p>
+      </div>
+      <button class="refresh-button" type="button" (click)="loadMedicines(); loadCategories(); loadOrders()">Refresh data</button>
+    </header>
+
+    <nav class="admin-tabs" aria-label="Admin sections">
+      <button type="button" [class.active]="section === 'overview'" (click)="setSection('overview')">Overview</button>
+      <button type="button" [class.active]="section === 'medicines'" (click)="setSection('medicines')">Medicines</button>
+      <button type="button" [class.active]="section === 'categories'" (click)="setSection('categories')">Categories</button>
+      <button type="button" [class.active]="section === 'orders'" (click)="setSection('orders')">Orders</button>
+    </nav>
+
+    <div *ngIf="actionError" class="notice error" role="alert">{{ actionError }}</div>
+    <div *ngIf="successMessage" class="notice success" role="status">{{ successMessage }}</div>
+
+    <section class="overview" *ngIf="section === 'overview'">
+      <div class="stat-grid">
+        <article class="stat-card"><span>Available medicines</span><strong>{{ medicineLoading ? '...' : activeMedicineCount }}</strong><small>Published to the customer catalog</small></article>
+        <article class="stat-card"><span>Categories</span><strong>{{ categoryLoading ? '...' : categories.length }}</strong><small>Organize the medicine catalog</small></article>
+        <article class="stat-card"><span>Orders in progress</span><strong>{{ orderLoading ? '...' : openOrderCount }}</strong><small>Awaiting delivery or cancellation</small></article>
+      </div>
+
+      <section class="panel overview-panel">
+        <div class="panel-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent orders</h2></div><button class="text-button" type="button" (click)="setSection('orders')">View order queue <span aria-hidden="true">→</span></button></div>
+        <p class="state-line" *ngIf="orderLoading" role="status">Loading orders...</p>
+        <div class="state-error" *ngIf="orderError" role="alert"><span>{{ orderError }}</span><button type="button" (click)="loadOrders()">Retry</button></div>
+        <div class="empty-state" *ngIf="!orderLoading && !orderError && !orders.length">No orders have been placed yet.</div>
+        <div class="table-wrap" *ngIf="!orderLoading && !orderError && orders.length">
+          <table><thead><tr><th>Order</th><th>Date</th><th>Destination</th><th>Status</th><th class="align-right">Amount</th></tr></thead>
+            <tbody><tr *ngFor="let order of orders | slice:0:5"><td class="order-number">{{ order.orderNumber }}</td><td>{{ order.createdAt | date:'mediumDate' }}</td><td>{{ order.address.city }}</td><td><span class="status-pill" [ngClass]="order.status.toLowerCase()">{{ order.status }}</span></td><td class="align-right">₹{{ order.amountDue | number:'1.2-2' }}</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="catalog-section" *ngIf="section === 'medicines'">
+      <div class="section-heading"><div><p class="eyebrow">PRODUCT CATALOG</p><h2>Medicines</h2><p>Create products, update details, or change availability.</p></div><button type="button" class="primary-button" (click)="addMedicine()">Add medicine <span aria-hidden="true">+</span></button></div>
+      <section class="panel editor-panel" id="medicine-editor">
+        <div class="panel-heading"><div><p class="eyebrow">{{ editingMedicineId === null ? 'NEW CATALOG ITEM' : 'EDIT CATALOG ITEM' }}</p><h2>{{ editingMedicineId === null ? 'Add a medicine' : 'Update medicine' }}</h2></div><button class="text-button" type="button" *ngIf="editingMedicineId !== null" (click)="cancelMedicineEdit()">Cancel edit</button></div>
+        <form class="admin-form" (ngSubmit)="saveMedicine()">
+          <label>Medicine name<input name="medicineName" [(ngModel)]="medicineForm.name" maxlength="180" required></label>
+          <label>Manufacturer<input name="manufacturer" [(ngModel)]="medicineForm.manufacturer" maxlength="160" required></label>
+          <label>Brand<input name="brand" [(ngModel)]="medicineForm.brand" maxlength="100" required></label>
+          <label>Strength<input name="strength" [(ngModel)]="medicineForm.strength" maxlength="160" required></label>
+          <label>Category<select name="categoryId" [(ngModel)]="medicineForm.categoryId" required><option [ngValue]="0" disabled>Select category</option><option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option></select></label>
+          <label>Price<input name="price" type="number" min="0" step="0.01" [(ngModel)]="medicineForm.price" required></label>
+          <label>MRP<input name="mrp" type="number" min="0" step="0.01" [(ngModel)]="medicineForm.mrp" required></label>
+          <label>Discount %<input name="discount" type="number" min="0" max="100" [(ngModel)]="medicineForm.discountPercent" required></label>
+          <label class="wide-field">Image URL<input name="image" type="url" [(ngModel)]="medicineForm.image" maxlength="500" required></label>
+          <label class="wide-field">Image description<input name="imageAlt" [(ngModel)]="medicineForm.imageAlt" maxlength="250" required></label>
+          <label class="wide-field">Composition<input name="composition" [(ngModel)]="medicineForm.composition" maxlength="500"></label>
+          <label class="wide-field">Description<textarea name="description" rows="3" [(ngModel)]="medicineForm.description" maxlength="2000"></textarea></label>
+          <label class="check-field"><input name="prescriptionRequired" type="checkbox" [(ngModel)]="medicineForm.prescriptionRequired"> Prescription required</label>
+          <label class="check-field"><input name="available" type="checkbox" [(ngModel)]="medicineForm.available"> Available in customer catalog</label>
+          <div class="form-actions"><button class="primary-button" type="submit" [disabled]="saving || !categories.length">{{ saving ? 'Saving...' : (editingMedicineId === null ? 'Create medicine' : 'Save medicine') }}</button><span *ngIf="!categories.length" class="form-hint">Create a category before adding medicines.</span></div>
+        </form>
+      </section>
+
+      <section class="panel data-panel"><div class="panel-heading"><div><p class="eyebrow">INVENTORY</p><h2>All medicines</h2></div><input class="table-search" aria-label="Search medicines" placeholder="Search medicines" [(ngModel)]="medicineSearch" [ngModelOptions]="{standalone: true}"></div>
+        <p class="state-line" *ngIf="medicineLoading" role="status">Loading medicines...</p>
+        <div class="state-error" *ngIf="medicineError" role="alert"><span>{{ medicineError }}</span><button type="button" (click)="loadMedicines()">Retry</button></div>
+        <div class="empty-state" *ngIf="!medicineLoading && !medicineError && !visibleMedicines.length">No medicines match this search.</div>
+        <div class="table-wrap" *ngIf="!medicineLoading && !medicineError && visibleMedicines.length"><table><thead><tr><th>Medicine</th><th>Category</th><th>Price</th><th>Availability</th><th class="action-column">Actions</th></tr></thead><tbody>
+          <tr *ngFor="let medicine of visibleMedicines"><td><div class="product-cell"><img [src]="medicine.image" [alt]="medicine.imageAlt"><span><strong>{{ medicine.name }}</strong><small>{{ medicine.brand }} · {{ medicine.strength }}</small></span></div></td><td>{{ medicine.category }}</td><td>₹{{ medicine.price | number:'1.2-2' }}</td><td><span class="status-pill" [class.unavailable]="!medicine.available">{{ medicine.available ? 'Available' : 'Unavailable' }}</span></td><td class="row-actions"><button type="button" (click)="editMedicine(medicine)">Edit</button><button type="button" *ngIf="!medicine.available" (click)="toggleMedicineAvailability(medicine)" [disabled]="saving">Enable</button><button class="danger-link" type="button" *ngIf="medicine.available" (click)="deactivateMedicine(medicine)" [disabled]="saving">Disable</button></td></tr>
+        </tbody></table></div>
+      </section>
+    </section>
+
+    <section class="catalog-section" *ngIf="section === 'categories'">
+      <div class="section-heading"><div><p class="eyebrow">CATALOG ORGANIZATION</p><h2>Categories</h2><p>Keep customer browsing clear and easy to navigate.</p></div><button type="button" class="primary-button" (click)="addCategory()">Add category <span aria-hidden="true">+</span></button></div>
+      <section class="panel editor-panel" id="category-editor"><div class="panel-heading"><div><p class="eyebrow">{{ editingCategoryId === null ? 'NEW CATEGORY' : 'EDIT CATEGORY' }}</p><h2>{{ editingCategoryId === null ? 'Add a category' : 'Update category' }}</h2></div><button class="text-button" type="button" *ngIf="editingCategoryId !== null" (click)="cancelCategoryEdit()">Cancel edit</button></div>
+        <form class="admin-form category-form" (ngSubmit)="saveCategory()"><label>Category name<input name="categoryName" [(ngModel)]="categoryForm.name" maxlength="100" required></label><label>URL slug<input name="categorySlug" [(ngModel)]="categoryForm.slug" maxlength="120" pattern="[a-z0-9-]+" required><small>Use lowercase letters, numbers, and hyphens.</small></label><label class="wide-field">Image URL<input name="categoryImage" type="url" [(ngModel)]="categoryForm.image" maxlength="500"></label><label class="wide-field">Description<textarea name="categoryDescription" rows="3" [(ngModel)]="categoryForm.description" maxlength="500"></textarea></label><div class="form-actions"><button class="primary-button" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : (editingCategoryId === null ? 'Create category' : 'Save category') }}</button></div></form>
+      </section>
+      <section class="panel data-panel"><div class="panel-heading"><div><p class="eyebrow">BROWSE STRUCTURE</p><h2>All categories</h2></div><input class="table-search" aria-label="Search categories" placeholder="Search categories" [(ngModel)]="categorySearch" [ngModelOptions]="{standalone: true}"></div>
+        <p class="state-line" *ngIf="categoryLoading" role="status">Loading categories...</p><div class="state-error" *ngIf="categoryError" role="alert"><span>{{ categoryError }}</span><button type="button" (click)="loadCategories()">Retry</button></div><div class="empty-state" *ngIf="!categoryLoading && !categoryError && !visibleCategories.length">No categories match this search.</div>
+        <div class="table-wrap" *ngIf="!categoryLoading && !categoryError && visibleCategories.length"><table><thead><tr><th>Category</th><th>Slug</th><th>Description</th><th class="action-column">Actions</th></tr></thead><tbody><tr *ngFor="let category of visibleCategories"><td><div class="category-cell"><img *ngIf="category.image" [src]="category.image" [alt]="''"><strong>{{ category.name }}</strong></div></td><td>{{ category.slug }}</td><td class="description-cell">{{ category.description || '—' }}</td><td class="row-actions"><button type="button" (click)="editCategory(category)">Edit</button><button class="danger-link" type="button" (click)="deleteCategory(category)" [disabled]="saving">Delete</button></td></tr></tbody></table></div>
+      </section>
+    </section>
+
+    <section class="catalog-section" *ngIf="section === 'orders'"><div class="section-heading"><div><p class="eyebrow">FULFILLMENT</p><h2>Order queue</h2><p>Review incoming orders and update their fulfillment status.</p></div><button type="button" class="refresh-button" (click)="loadOrders()">Refresh queue</button></div>
+      <section class="panel data-panel"><p class="state-line" *ngIf="orderLoading" role="status">Loading orders...</p><div class="state-error" *ngIf="orderError" role="alert"><span>{{ orderError }}</span><button type="button" (click)="loadOrders()">Retry</button></div><div class="empty-state" *ngIf="!orderLoading && !orderError && !orders.length">There are no orders in the queue.</div>
+        <div class="table-wrap" *ngIf="!orderLoading && !orderError && orders.length"><table><thead><tr><th>Order</th><th>Placed</th><th>Deliver to</th><th>Items</th><th>Amount</th><th>Status</th><th>Update status</th></tr></thead><tbody><tr *ngFor="let order of orders"><td class="order-number">{{ order.orderNumber }}</td><td>{{ order.createdAt | date:'mediumDate' }}</td><td><strong>{{ order.address.recipient }}</strong><small class="cell-subtext">{{ order.address.city }} · {{ order.address.postalCode }}</small></td><td>{{ order.items.length }}</td><td>₹{{ order.amountDue | number:'1.2-2' }}</td><td><span class="status-pill" [ngClass]="order.status.toLowerCase()">{{ order.status }}</span></td><td><select aria-label="Update order status" [ngModel]="order.status" [ngModelOptions]="{standalone: true}" (ngModelChange)="updateOrderStatus(order, $event)" [disabled]="busyOrderId === order.id || !allowedOrderStatuses(order).length"><option [ngValue]="order.status">{{ order.status }}</option><option *ngFor="let status of allowedOrderStatuses(order)" [ngValue]="status">{{ status }}</option></select></td></tr></tbody></table></div>
+      </section>
+    </section>
+  </div>
+</main>

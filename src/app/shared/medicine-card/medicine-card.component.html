@@ -1,0 +1,14 @@
+<article class="medicine-card">
+  <div class="medicine-image-wrap">
+    <span *ngIf="medicine.discountPercent > 0" class="discount-badge">{{ medicine.discountPercent }}% off</span>
+    <span *ngIf="medicine.prescriptionRequired" class="rx-badge" title="A valid prescription is required">Rx required</span>
+    <img class="medicine-image" [src]="medicine.image" [alt]="medicine.imageAlt" loading="lazy">
+  </div>
+  <div class="medicine-info">
+    <p class="manufacturer">{{ medicine.manufacturer }}</p>
+    <h2><a [routerLink]="['/medicine', medicine.id]">{{ medicine.name }}</a></h2>
+    <p class="strength">{{ medicine.strength }}</p>
+    <div class="price-row"><strong>₹{{ medicine.price }}</strong><del>₹{{ medicine.mrp }}</del><span class="save-label">Save ₹{{ medicine.mrp - medicine.price }}</span></div>
+    <button type="button" class="add-button" (click)="addToCart.emit(medicine)"><span aria-hidden="true">＋</span> Add to cart</button>
+  </div>
+</article>

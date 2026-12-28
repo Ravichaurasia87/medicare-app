@@ -1,0 +1,50 @@
+<main class="home-page">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> CARE THAT FITS YOUR EVERYDAY</p>
+        <h1>Your health,<br>in <em>good hands.</em></h1>
+        <p>Find trusted medicines and wellness essentials, with clear product details and care at every step.</p>
+        <div class="hero-actions"><a class="button-primary" routerLink="/medicine">Explore medicines <span aria-hidden="true">&rarr;</span></a><a class="text-link" routerLink="/category">Browse categories <span aria-hidden="true">&rarr;</span></a></div>
+        <div class="hero-proof"><span class="proof-icon" aria-hidden="true">&#10003;</span><span><strong>Thoughtful healthcare</strong><small>Everyday essentials, delivered with care</small></span><i></i><span class="proof-stat"><strong>Secure ordering</strong><small>Your details stay protected</small></span></div>
+      </div>
+      <div class="hero-art" aria-label="MediCare healthcare essentials illustration">
+        <div class="art-sun"></div><div class="art-orbit"></div><div class="art-orbit orbit-two"></div><div class="art-leaf leaf-one"></div><div class="art-leaf leaf-two"></div>
+        <div class="hero-box"><span class="box-top"></span><span class="box-mark">+</span><div class="box-word">medi<br>care</div><div class="box-rule"></div><div class="box-small">HEALTH, MADE SIMPLE</div></div>
+        <div class="hero-bottle"><span class="bottle-cap"></span><span class="bottle-mark">+</span><div class="bottle-label">DAILY<br>WELLNESS</div></div>
+        <div class="hero-roundel"><span>MADE WITH</span><strong>care</strong><span>FOR YOU</span><i aria-hidden="true">&#10022;</i></div>
+        <div class="art-caption"><span>EVERYDAY WELLNESS</span><i></i><span>MEDICARE EDIT</span></div>
+      </div>
+    </section>
+    <section class="trust-strip" aria-label="MediCare service benefits"><div><span class="trust-symbol">&#10003;</span><span><strong>Carefully selected</strong><small>Reliable everyday essentials</small></span></div><i></i><div><span class="trust-symbol">&#9825;</span><span><strong>Care at every step</strong><small>Clear information and support</small></span></div><i></i><div><span class="trust-symbol">&#9678;</span><span><strong>Secure checkout</strong><small>A smoother way to order</small></span></div></section>
+
+    <section class="section categories-section">
+      <div class="section-heading"><div><span class="eyebrow">FIND WHAT YOU NEED</span><h2>Care for every <em>day.</em></h2><p>Explore health essentials by category.</p></div><a class="section-link" routerLink="/category">All categories <span aria-hidden="true">&rarr;</span></a></div>
+      <div class="home-api-state" *ngIf="categoryLoading" role="status">Loading categories&hellip;</div>
+      <div class="home-api-error" *ngIf="categoryError" role="alert">{{ categoryError }} <button type="button" (click)="reloadCategories()">Try again</button></div>
+      <div class="category-grid" *ngIf="!categoryLoading && !categoryError">
+        <a class="category-card" *ngFor="let category of categories; let i = index" routerLink="/medicine" [queryParams]="{ category: category.name }">
+          <span class="category-icon" [ngClass]="categoryTone(i)"><img *ngIf="category.image" [src]="category.image" [alt]="''"><span *ngIf="!category.image" aria-hidden="true">+</span></span>
+          <strong class="category-name">{{ category.name }}</strong><small>{{ category.description }}</small><span class="category-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <div class="home-api-state" *ngIf="!categories.length">No categories are available yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="popular-section"><div class="wrap section"><div class="section-heading"><div><span class="eyebrow">POPULAR RIGHT NOW</span><h2>Everyday <em>favourites.</em></h2><p>Shop popular products from our current catalog.</p></div><a class="section-link" routerLink="/medicine">View all medicines <span aria-hidden="true">&rarr;</span></a></div>
+    <div class="home-api-state" *ngIf="medicineLoading" role="status">Loading medicines&hellip;</div><div class="home-api-error" *ngIf="medicineError" role="alert">{{ medicineError }} <button type="button" (click)="reloadMedicines()">Try again</button></div>
+    <div class="product-grid" *ngIf="!medicineLoading && !medicineError"><app-product-card *ngFor="let product of popularProducts" [medicine]="product" (addToCart)="addToCart($event)" /></div>
+    <p class="home-api-state" *ngIf="!medicineLoading && !medicineError && !popularProducts.length">No medicines are available right now.</p>
+    <p class="cart-added" *ngIf="cartMessage" role="status">{{ cartMessage }}</p><p class="home-api-error" *ngIf="cartError" role="alert">{{ cartError }}</p>
+  </div></section>
+
+  <div class="wrap"><section class="feature-banner"><div class="feature-copy"><span class="eyebrow">A LITTLE MORE CARE</span><h2>Good habits start<br>with <em>small things.</em></h2><p>Build a routine that feels right for you with everyday health and wellness essentials.</p><a class="button-light" routerLink="/category">Explore wellness <span aria-hidden="true">&rarr;</span></a><small>Browse the current MediCare catalog</small></div><div class="feature-still-life" aria-hidden="true"><div class="still-arch"></div><div class="still-product product-one"><b>+</b><span>CARE<br>ESSENTIALS</span></div><div class="still-product product-two"><b>+</b><span>DAILY<br>WELLNESS</span></div><div class="still-vase"><i></i><i></i><i></i></div><div class="still-plant"><i></i><i></i><i></i><i></i></div><span class="still-note">a moment<br>for yourself</span></div></section></div>
+
+  <section class="wrap featured-section"><div class="section-heading"><div><span class="eyebrow">MORE TO EXPLORE</span><h2>Thoughtful <em>essentials.</em></h2><p>Discover more from our medicine and wellness range.</p></div><a class="section-link" routerLink="/medicine">Explore the range <span aria-hidden="true">&rarr;</span></a></div>
+    <div class="home-api-state" *ngIf="medicineLoading" role="status">Loading featured medicines&hellip;</div><div class="product-grid three-col" *ngIf="!medicineLoading && !medicineError"><app-product-card *ngFor="let product of featuredProducts" [medicine]="product" (addToCart)="addToCart($event)" /></div>
+  </section>
+
+  <section class="wrap offer-band"><span class="offer-icon" aria-hidden="true">&#10022;</span><div class="offer-copy"><span class="eyebrow">A BETTER WAY TO SHOP</span><h2>Clear details. Thoughtful care. Easy ordering.</h2><p>Explore product information and find the essentials that suit your needs.</p></div><a class="offer-cta" routerLink="/medicine">Browse medicines <span aria-hidden="true">&rarr;</span></a><span class="offer-spark spark-a" aria-hidden="true">&#10022;</span><span class="offer-spark spark-b" aria-hidden="true">&#10022;</span></section>
+  <div class="closing-note"><span class="note-mark" aria-hidden="true">+</span><p>Take care, every day.</p><span>With care, from MediCare</span></div>
+</main>

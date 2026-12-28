@@ -1,0 +1,46 @@
+<main class="checkout-page">
+  <div class="checkout-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>/</span><a routerLink="/cart">Cart</a><span>/</span><span>Checkout</span></nav>
+
+    <section class="order-success" *ngIf="orderPlaced"><div class="success-check">&#10003;</div><p class="eyebrow">ORDER CONFIRMED</p><h1>Your order is on its way to a good start.</h1><p>Your order <strong>{{ orderNumber }}</strong> has been placed.</p><a routerLink="/orders">View my orders <span>&rarr;</span></a></section>
+    <section class="checkout-login" *ngIf="!auth.hasSession() && !orderPlaced"><div>&#9825;</div><h1>Sign in before checkout.</h1><p>Your cart and order details are saved to your MediCare account.</p><a routerLink="/auth">Sign in or create an account <span>&rarr;</span></a></section>
+    <div class="checkout-loading" *ngIf="loadingCart" role="status"><span></span>Loading your order...</div>
+    <div class="checkout-error" *ngIf="errorMessage" role="alert"><p>{{ errorMessage }}</p><a routerLink="/auth" *ngIf="errorMessage.includes('sign in')">Sign in</a></div>
+
+    <ng-container *ngIf="auth.hasSession() && !orderPlaced && !loadingCart && cart.snapshot() as data">
+      <section class="empty-checkout" *ngIf="!data.items.length"><div>&#9711;</div><h1>Your cart is empty.</h1><p>Add a few things for your everyday care before checkout.</p><a routerLink="/medicine">Browse medicines <span>&rarr;</span></a></section>
+      <ng-container *ngIf="data.items.length">
+        <div class="page-heading"><div><p class="eyebrow">A FEW LAST DETAILS</p><h1>Checkout<span>.</span></h1></div><div class="step-label"><span>1</span> Delivery &amp; payment</div></div>
+        <div class="checkout-layout">
+          <div class="checkout-main">
+            <section class="checkout-section">
+              <div class="section-title"><span class="step-number">01</span><div><h2>Delivery address</h2><p>Where should we bring your order?</p></div></div>
+              <div class="address-grid">
+                <label class="address-card" *ngFor="let address of addresses" [class.selected]="selectedAddressId === address.id"><input type="radio" name="deliveryAddress" [value]="address.id" [(ngModel)]="selectedAddressId"><span class="radio-mark"></span><span class="address-type">{{ address.label }}</span><strong>{{ address.recipient }}</strong><span>{{ address.line }}</span><span>{{ address.city }} &middot; {{ address.postalCode }}</span><small>{{ address.phone }}</small></label>
+                <button class="add-address-card" type="button" (click)="showAddressForm = !showAddressForm"><span>+</span><strong>{{ showAddressForm ? 'Close address form' : 'Add a new address' }}</strong></button>
+              </div>
+              <form class="address-form" *ngIf="showAddressForm" #addressForm="ngForm" (ngSubmit)="saveAddress()"><div class="form-heading"><strong>Delivery address</strong><span>All fields are required</span></div><div class="form-grid">
+                <label>Address label<select name="label" [(ngModel)]="addressDraft.label"><option>Home</option><option>Work</option><option>Other</option></select></label>
+                <label>Recipient name<input name="recipient" [(ngModel)]="addressDraft.recipient" required autocomplete="name" placeholder="Full name"></label>
+                <label>Phone number<input name="phone" [(ngModel)]="addressDraft.phone" required type="tel" pattern="(\\+91[- ]?)?[6-9][0-9]{9}" autocomplete="tel" placeholder="10-digit mobile number"></label>
+                <label class="wide-field">Address line<input name="line" [(ngModel)]="addressDraft.line" required autocomplete="street-address" placeholder="House, street, area"></label>
+                <label>City<input name="city" [(ngModel)]="addressDraft.city" required autocomplete="address-level2" placeholder="City"></label>
+                <label>Postal code<input name="postalCode" [(ngModel)]="addressDraft.postalCode" required pattern="[1-9][0-9]{5}" inputmode="numeric" autocomplete="postal-code" placeholder="6-digit postal code"></label>
+              </div><button class="save-address" type="submit" [disabled]="addressForm.invalid">Use this address</button></form>
+            </section>
+
+            <section class="checkout-section payment-section"><div class="section-title"><span class="step-number">02</span><div><h2>Payment method</h2><p>Pay when your order arrives.</p></div></div><div class="payment-options"><div class="payment-option selected"><span class="radio-mark"></span><span class="payment-icon cash-icon">&#8377;</span><span class="payment-copy"><strong>Cash on delivery</strong><small>Pay the delivery partner when your order arrives.</small></span></div></div><p class="online-payment-note">Online payments are not enabled yet. Your order will be placed as cash on delivery.</p></section>
+          </div>
+
+          <aside class="order-summary"><div class="summary-heading"><div><h2>Order summary</h2><p>{{ data.itemCount }} {{ data.itemCount === 1 ? 'item' : 'items' }} in your order</p></div><a routerLink="/cart">Edit</a></div>
+            <div class="summary-items"><article *ngFor="let line of data.items"><div class="summary-image"><img [src]="line.medicine.image" [alt]="line.medicine.imageAlt"><span>{{ line.quantity }}</span></div><div class="summary-product"><strong>{{ line.medicine.name }}</strong><small>{{ line.medicine.strength }}</small></div><strong class="summary-price">&#8377;{{ line.medicine.price * line.quantity }}</strong></article></div>
+            <div class="summary-calculation"><div><span>Subtotal</span><strong>&#8377;{{ data.subtotal }}</strong></div><div class="discount-row"><span>Discount savings</span><strong>&minus; &#8377;{{ data.discountTotal }}</strong></div><div><span>Delivery</span><strong class="free-label">Free</strong></div><div class="amount-row"><span>Amount due</span><strong>&#8377;{{ data.amountDue }}</strong></div></div>
+            <button class="confirm-button" type="button" (click)="confirmOrder()" [disabled]="placingOrder || !selectedAddress"><span>{{ placingOrder ? 'Placing order...' : 'Place COD order' }}</span><span *ngIf="!placingOrder">&rarr;</span></button>
+            <p class="payment-note">No online payment is collected for this order.</p>
+            <div class="delivery-summary" *ngIf="selectedAddress as address"><span>Delivering to &middot; {{ address.label }}</span><strong>{{ address.recipient }} &middot; {{ address.phone }}</strong><small>{{ address.line }}, {{ address.city }} {{ address.postalCode }}</small></div>
+          </aside>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+</main>
