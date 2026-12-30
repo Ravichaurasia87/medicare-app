@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
-  readonly baseUrl = 'http://localhost:8080/api';
+  readonly baseUrl = 'https://elegant-love-production-958f3366.up.railway.app/api';
 
   get<T>(path: string, params?: HttpParams): Observable<T> {
     return this.http.get<T>(this.url(path), { params });
